@@ -31,3 +31,6 @@ print(f"Python: {sys.version.split()[0]}")
 print(f"PyTorch: {torch.__version__}")
 print(f"GPU available: {torch.cuda.get_device_name(0)}")
 PY
+
+python -m pip install playwright transformers Pillow ImageHash
+python -m playwright install chromium
