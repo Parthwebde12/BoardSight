@@ -346,7 +346,6 @@ def collect_images(limit, raw_dir):
                             or min(width, height) < MIN_IMAGE_SIDE
                         ):
                             continue
-
                         image_url = image_info.get("url", "")
                         source_url = image_info.get("descriptionurl", "")
                         parsed_url = urlparse(image_url)

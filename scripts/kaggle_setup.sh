@@ -33,4 +33,7 @@ print(f"GPU available: {torch.cuda.get_device_name(0)}")
 PY
 
 python -m pip install playwright transformers Pillow ImageHash
+if ! python -c "import cv2" >/dev/null 2>&1; then
+    python -m pip install opencv-python-headless
+fi
 python -m playwright install --with-deps chromium

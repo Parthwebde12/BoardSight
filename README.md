@@ -22,10 +22,10 @@ All GPU work runs in Kaggle. Before starting:
    ```
 
 The setup script checks Python 3.10 or newer, PyTorch, and CUDA, then installs
-the scraper and labeling dependencies, Chromium, and Chromium's Linux system
-libraries. It prints the Python and PyTorch versions and GPU name before
-installing packages. If it reports that no CUDA GPU is available, enable a GPU
-accelerator and restart the notebook.
+the scraper and labeling dependencies, OpenCV if needed, Chromium, and
+Chromium's Linux system libraries. It prints the Python and PyTorch versions
+and GPU name before installing packages. If it reports that no CUDA GPU is
+available, enable a GPU accelerator and restart the notebook.
 
 ## Collect and review the sample
 
@@ -51,6 +51,37 @@ good, run the 150-image collection:
 ```
 
 Thresholds can be adjusted with `--box-threshold` and `--text-threshold`.
+
+## Load and inspect the dataset
+
+After `coco_clean.json` has passed validation, create train and validation
+loaders in a notebook cell:
+
+```python
+from dataset import create_data_loaders
+
+train_loader, validation_loader = create_data_loaders()
+images, targets = next(iter(train_loader))
+print(images.shape, targets[0]["boxes"])
+```
+
+Images are RGB tensors normalized to `[0, 1]`; targets contain absolute COCO
+`xywh` boxes and category IDs. Splitting is by image ID, and training images
+receive affine augmentation. Inspect an augmented sample before training:
+
+```python
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+image = images[0].permute(1, 2, 0).numpy()
+figure, axis = plt.subplots()
+axis.imshow(image)
+for x, y, width, height in targets[0]["boxes"].tolist():
+    axis.add_patch(
+        Rectangle((x, y), width, height, fill=False, edgecolor="red")
+    )
+plt.show()
+```
 
 Save generated datasets and training outputs under `/kaggle/working/`; they
 are excluded from Git. Add future API keys through **Add-ons > Secrets** in
