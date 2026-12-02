@@ -33,4 +33,4 @@ print(f"GPU available: {torch.cuda.get_device_name(0)}")
 PY
 
 python -m pip install playwright transformers Pillow ImageHash
-python -m playwright install chromium
+python -m playwright install --with-deps chromium

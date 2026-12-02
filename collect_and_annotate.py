@@ -13,7 +13,8 @@ from urllib.parse import urlencode, urlparse
 
 MODEL_ID = "IDEA-Research/grounding-dino-tiny"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
-MAX_SAMPLE_SIZE = 20
+MAX_SAMPLE_SIZE = 150
+DEFAULT_SAMPLE_SIZE = 20
 MIN_IMAGE_SIDE = 800
 PHASH_DISTANCE = 4
 BOX_THRESHOLD = 0.35
@@ -29,6 +30,12 @@ SEARCH_TERMS = (
     "circuit board components",
     "printed circuit board electronics",
     "computer motherboard circuit board",
+    "printed circuit board close up",
+    "electronic circuit board assembly",
+    "printed circuit board PCB electronics",
+    "computer motherboard components",
+    "circuit board macro electronics",
+    "electronic circuit board resistor capacitor",
 )
 LICENSE_COLUMNS = (
     "file_name",
@@ -566,13 +573,13 @@ def _write_json(path, content):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Collect and label up to 20 freely licensed board images."
+        description="Collect and label up to 150 freely licensed board images."
     )
     parser.add_argument(
         "--limit",
         type=int,
-        default=MAX_SAMPLE_SIZE,
-        help="Sample size (1-20); the initial labeling stage is capped at 20.",
+        default=DEFAULT_SAMPLE_SIZE,
+        help="Sample size (1-150); defaults to the reviewed 20-image sample.",
     )
     parser.add_argument(
         "--box-threshold",
@@ -598,7 +605,9 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if not 1 <= args.limit <= MAX_SAMPLE_SIZE:
-        raise SystemExit(f"--limit must be between 1 and {MAX_SAMPLE_SIZE}")
+        raise SystemExit(
+            f"--limit must be between 1 and {MAX_SAMPLE_SIZE}"
+        )
     if not 0 <= args.box_threshold <= 1:
         raise SystemExit("--box-threshold must be between 0 and 1")
     if not 0 <= args.text_threshold <= 1:

@@ -2,6 +2,7 @@ import copy
 import unittest
 
 from collect_and_annotate import (
+    build_parser,
     classwise_nms,
     is_free_license,
     main,
@@ -121,9 +122,12 @@ class CocoSchemaTests(unittest.TestCase):
         self.assertFalse(is_free_license("CC BY-NC 4.0"))
         self.assertFalse(is_free_license("CC BY-ND 4.0"))
 
-    def test_sample_size_cannot_exceed_twenty(self):
-        with self.assertRaisesRegex(SystemExit, "between 1 and 20"):
-            main(["--limit", "21"])
+    def test_default_sample_size_remains_twenty(self):
+        self.assertEqual(build_parser().parse_args([]).limit, 20)
+
+    def test_sample_size_cannot_exceed_150(self):
+        with self.assertRaisesRegex(SystemExit, "between 1 and 150"):
+            main(["--limit", "151"])
 
 
 if __name__ == "__main__":
