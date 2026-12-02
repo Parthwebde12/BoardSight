@@ -95,7 +95,18 @@ unaugmented images. Run it in Kaggle from the repository directory:
 The check stops when the total loss reaches `0.1`, or reports its best loss
 after 500 epochs. The best diagnostic weights are saved to
 `runs/exp1/overfit8_best.pt`. This is only an overfit check; full training,
-validation metrics, and TensorBoard logging are not implemented yet.
+validation metrics, and TensorBoard logging are handled separately.
+
+After the eight-image check passes, run the full training loop:
+
+```bash
+!python train.py --full-train --epochs 100 --batch-size 8 --patience 10
+```
+
+Training splits by image ID, validates each epoch, and logs mAP50, losses, and
+learning rate. It saves the best checkpoint to `runs/exp1/best.pt`, per-epoch
+metrics to `runs/exp1/metrics.jsonl`, and TensorBoard events under
+`runs/exp1/tensorboard/`. Early stopping monitors validation loss.
 
 Save generated datasets and training outputs under `/kaggle/working/`; they
 are excluded from Git. Add future API keys through **Add-ons > Secrets** in

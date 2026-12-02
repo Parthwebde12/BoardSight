@@ -36,4 +36,7 @@ python -m pip install playwright transformers Pillow ImageHash
 if ! python -c "import cv2" >/dev/null 2>&1; then
     python -m pip install opencv-python-headless
 fi
+if ! python -c "from torch.utils.tensorboard import SummaryWriter" >/dev/null 2>&1; then
+    python -m pip install tensorboard
+fi
 python -m playwright install --with-deps chromium
