@@ -83,6 +83,20 @@ for x, y, width, height in targets[0]["boxes"].tolist():
 plt.show()
 ```
 
+## First model check
+
+The initial detector check trains the custom residual CNN on eight
+unaugmented images. Run it in Kaggle from the repository directory:
+
+```bash
+!python train.py --overfit-8
+```
+
+The check stops when the total loss reaches `0.1`, or reports its best loss
+after 500 epochs. The best diagnostic weights are saved to
+`runs/exp1/overfit8_best.pt`. This is only an overfit check; full training,
+validation metrics, and TensorBoard logging are not implemented yet.
+
 Save generated datasets and training outputs under `/kaggle/working/`; they
 are excluded from Git. Add future API keys through **Add-ons > Secrets** in
 Kaggle. Never put keys in source files or commit them.
