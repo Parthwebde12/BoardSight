@@ -5,7 +5,6 @@ import math
 import random
 from pathlib import Path
 
-
 DEFAULT_IMAGE_SIZE = (512, 512)
 MIN_VISIBLE_FRACTION = 0.5
 LETTERBOX_VALUE = (114, 114, 114)
@@ -296,7 +295,10 @@ class CocoDataset:
         image_id = self.image_ids[index]
         metadata = self.images_by_id[image_id]
         image_path = self.image_root / metadata["file_name"]
-        image = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+        image = cv2.imread(
+            str(image_path),
+            cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION,
+        )
         if image is None:
             raise FileNotFoundError(f"Could not read image: {image_path}")
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)

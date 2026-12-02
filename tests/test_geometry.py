@@ -102,6 +102,58 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(len(dataset), 1)
         self.assertEqual(dataset.annotations_by_image[2][0]["id"], 2)
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("cv2") and importlib.util.find_spec("torch"),
+        "OpenCV and PyTorch are required to load dataset images",
+    )
+    def test_dataset_preserves_coco_dimensions_for_exif_oriented_jpeg(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            image_path = root / "oriented.jpg"
+            image = Image.new("RGB", (40, 20), color="white")
+            exif = image.getexif()
+            exif[274] = 8
+            image.save(image_path, exif=exif)
+
+            coco = {
+                "images": [
+                    {
+                        "id": 1,
+                        "file_name": image_path.name,
+                        "width": 40,
+                        "height": 20,
+                    }
+                ],
+                "annotations": [
+                    {
+                        "id": 1,
+                        "image_id": 1,
+                        "category_id": 1,
+                        "bbox": [2, 3, 10, 5],
+                        "area": 50,
+                        "iscrowd": 0,
+                    }
+                ],
+            }
+            coco_path = root / "coco.json"
+            coco_path.write_text(json.dumps(coco), encoding="utf-8")
+            dataset = CocoDataset(
+                coco_path,
+                image_root=root,
+                image_size=(40, 40),
+                augment=False,
+            )
+
+            image_tensor, target = dataset[0]
+
+        self.assertEqual(tuple(image_tensor.shape), (3, 40, 40))
+        self.assertEqual(
+            target["boxes"].tolist(),
+            [[2.0, 13.0, 10.0, 5.0]],
+        )
+
     def test_image_id_split_is_reproducible_and_disjoint(self):
         first_train, first_validation = split_image_ids(
             [1, 2, 3, 4, 5], val_fraction=0.2, seed=42
@@ -128,9 +180,7 @@ class GeometryTests(unittest.TestCase):
         import numpy as np
 
         mask = np.array([[0, 255], [255, 0]], dtype=np.uint8)
-        transformed = transform_mask(
-            mask, ((2, 0, 0), (0, 2, 0)), 4, 4
-        )
+        transformed = transform_mask(mask, ((2, 0, 0), (0, 2, 0)), 4, 4)
 
         self.assertTrue(set(np.unique(transformed)).issubset({0, 255}))
 
