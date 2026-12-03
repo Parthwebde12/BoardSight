@@ -39,4 +39,13 @@ fi
 if ! python -c "from torch.utils.tensorboard import SummaryWriter" >/dev/null 2>&1; then
     python -m pip install tensorboard
 fi
+if ! python -c "import groq" >/dev/null 2>&1; then
+    python -m pip install groq
+fi
+if ! python -c "import sentence_transformers" >/dev/null 2>&1; then
+    python -m pip install sentence-transformers
+fi
+if ! python -c "import chromadb" >/dev/null 2>&1; then
+    python -m pip install chromadb
+fi
 python -m playwright install --with-deps chromium

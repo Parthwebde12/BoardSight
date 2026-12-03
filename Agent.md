@@ -84,7 +84,8 @@ COCO rules: `bbox = [x, y, w, h]` in absolute pixels, `area = w*h`, unique ids, 
 - **Loss:** focal loss (heatmap) + L1 (size, offset), written as an `nn.Module`.
 - **Tracking:** TensorBoard (no account needed). Log loss, mAP50, LR, and augmented images with boxes drawn, every epoch.
 - **RAG:** `sentence-transformers` (`all-MiniLM-L6-v2`) + ChromaDB. Semantic chunks (per category, per image, dataset summary, per epoch), not raw JSON slices.
-- **LLM:** Claude API with native tool calling.
+- **LLM:** Groq API with native function calling (project owner selected Groq
+  because Claude API usage is not free for this project).
 - **Auditor tools:** `find_small_boxes`, `class_balance`, `training_trend`. Demo must show at least two distinct tool-call scenarios.
 
 ## 6. Coding rules
