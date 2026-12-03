@@ -174,6 +174,33 @@ Because the account could not access that model, a successful live demo was
 not completed. The code and automated tool-call tests are included, but this
 README does not claim successful live answers or tool-call outputs.
 
+### Illustrative offline tool examples
+
+The figures below summarize the recorded COCO dataset and `exp2` metrics.
+The questions and sample responses are illustrative text, not output from a
+successful Groq call. These examples do not represent a live end-to-end demo.
+
+**Scenario 1 — `class_balance`**
+
+Question: Which component class appears most often?
+
+Tool result: 697 annotations; integrated circuit 164 (23.53%), capacitor 169
+(24.25%), connector 206 (29.56%), and resistor 158 (22.67%).
+
+Illustrative response: Connectors are the most common class, with 206 of the
+697 annotations (29.56%).
+
+**Scenario 2 — `training_trend`**
+
+Question: What were the best mAP50 and lowest validation loss?
+
+Tool result: 80 epochs; best mAP50 `0.08364` at epoch 53; lowest validation
+loss `6.4281` at epoch 20; final mAP50 `0.04258`.
+
+Illustrative response: The best mAP50 was `0.08364` at epoch 53. The lowest
+validation loss was `6.4281` at epoch 20. These are separate best-epoch
+metrics, not a single checkpoint's combined result.
+
 Save generated datasets and training outputs under `/kaggle/working/`; they
 are excluded from Git. Add future API keys through **Add-ons > Secrets** in
 Kaggle. Never put keys in source files or commit them.
