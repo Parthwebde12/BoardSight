@@ -22,11 +22,10 @@ All GPU work runs in Kaggle. Before starting:
    ```
 
 The setup script checks Python 3.10 or newer, PyTorch, and CUDA, then installs
-the scraper and labeling dependencies, OpenCV if needed, Chromium, and
-Chromium's Linux system libraries. It also installs the Groq SDK, ChromaDB,
-and sentence-transformers if needed for the auditor. It prints the Python and
-PyTorch versions and GPU name before installing packages. If it reports that
-no CUDA GPU is available, enable a GPU accelerator and restart the notebook.
+the exact versions in `requirements.txt`, Chromium, and Chromium's Linux system
+libraries. It prints the Python and PyTorch versions and GPU name before
+installing packages. If it reports that no CUDA GPU is available, enable a GPU
+accelerator and restart the notebook.
 
 ## Collect and review the sample
 
@@ -84,6 +83,17 @@ for x, y, width, height in targets[0]["boxes"].tolist():
 plt.show()
 ```
 
+## Detector architecture
+
+The detector is a custom CenterNet-lite network, not a pretrained backbone.
+A 3x3 stride-2 stem feeds three residual stages with 32, 64, and 128 channels.
+Each residual block uses two 3x3 convolutions and a skip connection, helping
+gradients flow through the compact network. The stride-8 features are projected
+with a 1x1 convolution, upsampled, and fused with stride-4 features to retain
+small-component detail without processing every head at full image resolution.
+Three output heads predict per-class center heatmaps, box sizes, and center
+offsets at stride 4.
+
 ## First model check
 
 The initial detector check trains the custom residual CNN on eight
@@ -109,6 +119,22 @@ learning rate. It saves the best checkpoint to `runs/exp1/best.pt`, per-epoch
 metrics to `runs/exp1/metrics.jsonl`, and TensorBoard events under
 `runs/exp1/tensorboard/`. Early stopping monitors validation loss.
 
+Run the local checks from the repository root with:
+
+```bash
+python -m pytest -q
+python -m black --check .
+python -m flake8
+```
+
+## Recorded training result
+
+The recorded 80-epoch run in `runs/exp2/metrics.jsonl` reached a best mAP50 of
+`0.08364` at epoch 53. Its lowest validation loss was `6.4281` at epoch 20,
+and its final mAP50 was `0.04258`. The assignment does not specify a minimum
+mAP50, so report these results as observed rather than presenting them as a
+quality threshold.
+
 ## Audit the dataset and training run
 
 The auditor builds semantic retrieval chunks for the dataset summary, each
@@ -132,14 +158,21 @@ Run two example audit questions from the repository directory:
 ```bash
 !python llm_auditor.py \
   --coco /kaggle/input/datasets/parthwakodikar/traceaudit1/boardsight/data/annotations/coco_clean.json \
-  --metrics /kaggle/working/runs/exp1/metrics.jsonl \
+  --metrics /kaggle/working/runs/exp2/metrics.jsonl \
   --demo
 ```
 
 The metrics file must still exist in the active Kaggle session; `/kaggle/working`
-is temporary. Set `GROQ_MODEL` to select another Groq-hosted model. Groq API
-quotas and pricing can change, so check the current account limits before
-running live queries. Keep API keys in Kaggle Secrets, never in source code.
+is temporary. Set `GROQ_MODEL` to a model available to your Groq account.
+Groq API quotas, model access, and pricing can change, so check the current
+account limits before running live queries. Keep API keys in Kaggle Secrets,
+never in source code.
+
+The current Kaggle run loaded the COCO and metrics files and built the
+retrieval index, but Groq rejected the configured model with `model_not_found`.
+Because the account could not access that model, a successful live demo was
+not completed. The code and automated tool-call tests are included, but this
+README does not claim successful live answers or tool-call outputs.
 
 Save generated datasets and training outputs under `/kaggle/working/`; they
 are excluded from Git. Add future API keys through **Add-ons > Secrets** in

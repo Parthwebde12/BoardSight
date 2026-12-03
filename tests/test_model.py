@@ -71,9 +71,7 @@ class DetectorTests(unittest.TestCase):
     def test_overfit_selection_is_repeatable_and_uses_annotated_images(self):
         coco = {
             "images": [{"id": image_id} for image_id in range(1, 11)],
-            "annotations": [
-                {"image_id": image_id} for image_id in range(1, 10)
-            ],
+            "annotations": [{"image_id": image_id} for image_id in range(1, 10)],
         }
 
         first = select_overfit_image_ids(coco, count=8, seed=12)
@@ -103,9 +101,7 @@ class DetectorTests(unittest.TestCase):
         )
 
         self.assertEqual(decoded[0][0]["category_id"], 7)
-        for actual, expected in zip(
-            decoded[0][0]["bbox"], [10.0, 7.0, 8.0, 4.0]
-        ):
+        for actual, expected in zip(decoded[0][0]["bbox"], [10.0, 7.0, 8.0, 4.0]):
             self.assertAlmostEqual(actual, expected)
 
     def test_map50_is_one_for_a_perfect_single_box_prediction(self):

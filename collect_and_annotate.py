@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
-
 MODEL_ID = "IDEA-Research/grounding-dino-tiny"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 MAX_SAMPLE_SIZE = 150
@@ -81,15 +80,10 @@ def _intersection_over_union(left, right):
     )
     intersection_height = max(
         0.0,
-        min(left_y + left_height, right_y + right_height)
-        - max(left_y, right_y),
+        min(left_y + left_height, right_y + right_height) - max(left_y, right_y),
     )
     intersection = intersection_width * intersection_height
-    union = (
-        left_width * left_height
-        + right_width * right_height
-        - intersection
-    )
+    union = left_width * left_height + right_width * right_height - intersection
     return intersection / union if union > 0 else 0.0
 
 
@@ -116,9 +110,7 @@ def classwise_nms(detections, iou_threshold=NMS_IOU_THRESHOLD):
             candidates = [
                 candidate
                 for candidate in candidates
-                if _intersection_over_union(
-                    best["bbox"], candidate["bbox"]
-                )
+                if _intersection_over_union(best["bbox"], candidate["bbox"])
                 <= iou_threshold
             ]
 
@@ -133,11 +125,7 @@ def classwise_nms(detections, iou_threshold=NMS_IOU_THRESHOLD):
 
 
 def _require_positive_id(value, field_name):
-    if (
-        not isinstance(value, int)
-        or isinstance(value, bool)
-        or value <= 0
-    ):
+    if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
         raise ValueError(f"{field_name} must be a positive integer")
 
 
@@ -173,21 +161,12 @@ def validate_coco(coco):
     category_ids = _validate_unique_ids(categories, "category")
 
     for image in images:
-        if (
-            not isinstance(image.get("file_name"), str)
-            or not image["file_name"]
-        ):
+        if not isinstance(image.get("file_name"), str) or not image["file_name"]:
             raise ValueError("image file_name must be a non-empty string")
         for dimension in ("width", "height"):
             value = image.get(dimension)
-            if (
-                not isinstance(value, int)
-                or isinstance(value, bool)
-                or value <= 0
-            ):
-                raise ValueError(
-                    f"image {dimension} must be a positive integer"
-                )
+            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+                raise ValueError(f"image {dimension} must be a positive integer")
 
     category_names = []
     for category in categories:
@@ -223,10 +202,7 @@ def validate_coco(coco):
             raise ValueError("annotation bbox values are out of range")
 
         image = images_by_id[image_id]
-        if (
-            x + width > image["width"] + 1e-6
-            or y + height > image["height"] + 1e-6
-        ):
+        if x + width > image["width"] + 1e-6 or y + height > image["height"] + 1e-6:
             raise ValueError("annotation bbox is outside image bounds")
 
         area = annotation.get("area")
@@ -235,9 +211,7 @@ def validate_coco(coco):
             or isinstance(area, bool)
             or not math.isfinite(area)
             or area <= 0
-            or not math.isclose(
-                area, width * height, rel_tol=1e-5, abs_tol=1e-5
-            )
+            or not math.isclose(area, width * height, rel_tol=1e-5, abs_tol=1e-5)
         ):
             raise ValueError("annotation area must equal bbox width * height")
 
@@ -277,10 +251,7 @@ def _commons_api_url(query, continuation):
 
 
 def _is_duplicate(image_hash, accepted_hashes):
-    return any(
-        image_hash - existing <= PHASH_DISTANCE
-        for existing in accepted_hashes
-    )
+    return any(image_hash - existing <= PHASH_DISTANCE for existing in accepted_hashes)
 
 
 def collect_images(limit, raw_dir):
@@ -322,18 +293,13 @@ def collect_images(limit, raw_dir):
                         if len(collected) >= limit:
                             break
                         page_id = page.get("pageid")
-                        if (
-                            not isinstance(page_id, int)
-                            or page_id in seen_page_ids
-                        ):
+                        if not isinstance(page_id, int) or page_id in seen_page_ids:
                             continue
                         seen_page_ids.add(page_id)
                         image_info = (page.get("imageinfo") or [{}])[0]
                         metadata = image_info.get("extmetadata") or {}
                         license_name = _plain_metadata(
-                            metadata.get("LicenseShortName", {}).get(
-                                "value", ""
-                            )
+                            metadata.get("LicenseShortName", {}).get("value", "")
                         )
                         if not is_free_license(license_name):
                             continue
@@ -378,18 +344,14 @@ def collect_images(limit, raw_dir):
                                 image.verify()
                             with Image.open(temporary_path) as image:
                                 actual_width, actual_height = image.size
-                                if (
-                                    min(actual_width, actual_height)
-                                    < MIN_IMAGE_SIDE
-                                ):
+                                if min(actual_width, actual_height) < MIN_IMAGE_SIDE:
                                     temporary_path.unlink()
                                     continue
                                 image_hash = phash(image.convert("RGB"))
                         except (OSError, UnidentifiedImageError) as error:
                             temporary_path.unlink(missing_ok=True)
                             print(
-                                "Skipping unreadable image "
-                                f"{page_id}: {error}",
+                                "Skipping unreadable image " f"{page_id}: {error}",
                                 file=sys.stderr,
                             )
                             continue
@@ -409,9 +371,7 @@ def collect_images(limit, raw_dir):
                                 "file_name": (raw_dir / file_name).as_posix(),
                                 "width": actual_width,
                                 "height": actual_height,
-                                "title": _plain_metadata(
-                                    page.get("title", "")
-                                ),
+                                "title": _plain_metadata(page.get("title", "")),
                                 "source_url": source_url,
                                 "license": license_name,
                                 "license_url": license_url,
@@ -421,10 +381,7 @@ def collect_images(limit, raw_dir):
                                 "local_path": image_path,
                             }
                         )
-                        print(
-                            f"Collected {len(collected)}/{limit}: "
-                            f"{file_name}"
-                        )
+                        print(f"Collected {len(collected)}/{limit}: " f"{file_name}")
 
                     next_continuation = payload.get("continue")
                     if not next_continuation or len(collected) >= limit:
@@ -507,9 +464,7 @@ def label_image(
             text_threshold=text_threshold,
         )[0]
         for box, score in zip(result["boxes"], result["scores"]):
-            x_min, y_min, x_max, y_max = (
-                float(value) for value in box.tolist()
-            )
+            x_min, y_min, x_max, y_max = (float(value) for value in box.tolist())
             normalized_box = (
                 (x_min + x_max) / 2,
                 (y_min + y_max) / 2,
@@ -604,9 +559,7 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if not 1 <= args.limit <= MAX_SAMPLE_SIZE:
-        raise SystemExit(
-            f"--limit must be between 1 and {MAX_SAMPLE_SIZE}"
-        )
+        raise SystemExit(f"--limit must be between 1 and {MAX_SAMPLE_SIZE}")
     if not 0 <= args.box_threshold <= 1:
         raise SystemExit("--box-threshold must be between 0 and 1")
     if not 0 <= args.text_threshold <= 1:

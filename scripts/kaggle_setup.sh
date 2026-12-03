@@ -32,20 +32,5 @@ print(f"PyTorch: {torch.__version__}")
 print(f"GPU available: {torch.cuda.get_device_name(0)}")
 PY
 
-python -m pip install playwright transformers Pillow ImageHash
-if ! python -c "import cv2" >/dev/null 2>&1; then
-    python -m pip install opencv-python-headless
-fi
-if ! python -c "from torch.utils.tensorboard import SummaryWriter" >/dev/null 2>&1; then
-    python -m pip install tensorboard
-fi
-if ! python -c "import groq" >/dev/null 2>&1; then
-    python -m pip install groq
-fi
-if ! python -c "import sentence_transformers" >/dev/null 2>&1; then
-    python -m pip install sentence-transformers
-fi
-if ! python -c "import chromadb" >/dev/null 2>&1; then
-    python -m pip install chromadb
-fi
+python -m pip install -r requirements.txt
 python -m playwright install --with-deps chromium

@@ -40,9 +40,7 @@ def compose_affine_matrices(outer, inner):
     )
 
 
-def letterbox_affine_matrix(
-    source_width, source_height, target_width, target_height
-):
+def letterbox_affine_matrix(source_width, source_height, target_width, target_height):
     """Return a scale-and-pad matrix for a centered letterbox resize."""
     dimensions = (source_width, source_height, target_width, target_height)
     if any(not isinstance(value, int) or value <= 0 for value in dimensions):
@@ -143,12 +141,8 @@ def random_affine_matrix(
     sine = scale * math.sin(angle)
     center_x = width / 2
     center_y = height / 2
-    translate_x = (
-        rng.uniform(-translation_fraction, translation_fraction) * width
-    )
-    translate_y = (
-        rng.uniform(-translation_fraction, translation_fraction) * height
-    )
+    translate_x = rng.uniform(-translation_fraction, translation_fraction) * width
+    translate_y = rng.uniform(-translation_fraction, translation_fraction) * height
     return (
         (
             cosine,
@@ -259,16 +253,12 @@ class CocoDataset:
         images = coco.get("images")
         annotations = coco.get("annotations")
         if not isinstance(images, list) or not isinstance(annotations, list):
-            raise ValueError(
-                "COCO file must contain images and annotations lists"
-            )
+            raise ValueError("COCO file must contain images and annotations lists")
 
         self.images_by_id = {image["id"]: image for image in images}
         if len(self.images_by_id) != len(images):
             raise ValueError("COCO image IDs must be unique")
-        selected_ids = (
-            list(self.images_by_id) if image_ids is None else list(image_ids)
-        )
+        selected_ids = list(self.images_by_id) if image_ids is None else list(image_ids)
         if len(selected_ids) != len(set(selected_ids)):
             raise ValueError("selected image IDs must be unique")
         unknown_ids = set(selected_ids) - set(self.images_by_id)
@@ -303,10 +293,7 @@ class CocoDataset:
             raise FileNotFoundError(f"Could not read image: {image_path}")
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         source_height, source_width = image.shape[:2]
-        if (
-            source_width != metadata["width"]
-            or source_height != metadata["height"]
-        ):
+        if source_width != metadata["width"] or source_height != metadata["height"]:
             raise ValueError(
                 f"Image dimensions do not match COCO metadata: {image_path}"
             )
@@ -390,9 +377,7 @@ def create_data_loaders(
     from torch.utils.data import DataLoader
 
     if batch_size <= 0 or num_workers < 0:
-        raise ValueError(
-            "batch_size must be positive and num_workers non-negative"
-        )
+        raise ValueError("batch_size must be positive and num_workers non-negative")
     set_seed(seed)
 
     with Path(coco_path).open(encoding="utf-8") as coco_file:

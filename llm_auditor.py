@@ -49,8 +49,7 @@ _TOOL_SCHEMAS = [
                 "max_area": {
                     "type": "number",
                     "description": (
-                        "Exclusive maximum bounding-box area in "
-                        "pixels squared."
+                        "Exclusive maximum bounding-box area in " "pixels squared."
                     ),
                     "default": DEFAULT_MAX_SMALL_BOX_AREA,
                 },
@@ -111,16 +110,11 @@ def _validate_coco(coco):
         image_id = image.get("id")
         if not _is_positive_id(image_id) or image_id in images_by_id:
             raise ValueError("COCO images must have unique IDs")
-        if (
-            not isinstance(image.get("file_name"), str)
-            or not image["file_name"]
-        ):
+        if not isinstance(image.get("file_name"), str) or not image["file_name"]:
             raise ValueError("COCO image file_name must be a non-empty string")
         for dimension in ("width", "height"):
             if not _is_positive_id(image.get(dimension)):
-                raise ValueError(
-                    f"COCO image {dimension} must be a positive integer"
-                )
+                raise ValueError(f"COCO image {dimension} must be a positive integer")
         images_by_id[image_id] = image
 
     categories_by_id = {}
@@ -139,20 +133,14 @@ def _validate_coco(coco):
         if not isinstance(annotation, dict):
             raise ValueError("COCO annotations must be objects")
         annotation_id = annotation.get("id")
-        if (
-            not _is_positive_id(annotation_id)
-            or annotation_id in annotation_ids
-        ):
+        if not _is_positive_id(annotation_id) or annotation_id in annotation_ids:
             raise ValueError("COCO annotation IDs must be unique positive IDs")
         annotation_ids.add(annotation_id)
         image_id = annotation.get("image_id")
         category_id = annotation.get("category_id")
         if not _is_positive_id(image_id) or image_id not in images_by_id:
             raise ValueError("annotation references an unknown image")
-        if (
-            not _is_positive_id(category_id)
-            or category_id not in categories_by_id
-        ):
+        if not _is_positive_id(category_id) or category_id not in categories_by_id:
             raise ValueError("annotation references an unknown category")
         bbox = annotation.get("bbox")
         if (
@@ -265,9 +253,7 @@ def training_trend(metrics):
             raise ValueError(f"metric row {index} must be an object")
         missing = [key for key in required if key not in row]
         if missing:
-            raise ValueError(
-                f"metric row {index} is missing: {', '.join(missing)}"
-            )
+            raise ValueError(f"metric row {index} is missing: {', '.join(missing)}")
         for key in required:
             value = row[key]
             if (
@@ -281,9 +267,7 @@ def training_trend(metrics):
         if not _is_positive_id(row["epoch"]) or row["epoch"] <= previous_epoch:
             raise ValueError("metric epochs must be positive and increasing")
         if not 0 <= row["mAP50"] <= 1:
-            raise ValueError(
-                f"metric row {index} mAP50 must be between 0 and 1"
-            )
+            raise ValueError(f"metric row {index} mAP50 must be between 0 and 1")
         previous_epoch = row["epoch"]
         validated.append(row)
 
@@ -307,8 +291,7 @@ def training_trend(metrics):
             "value": lowest_validation_loss["val_loss"],
         },
         "first_to_last_change": {
-            key: last[key] - first[key]
-            for key in ("train_loss", "val_loss", "mAP50")
+            key: last[key] - first[key] for key in ("train_loss", "val_loss", "mAP50")
         },
     }
 
@@ -542,9 +525,7 @@ def create_groq_client():
     try:
         from groq import Groq
     except ImportError as error:
-        raise RuntimeError(
-            "Groq integration requires the groq package."
-        ) from error
+        raise RuntimeError("Groq integration requires the groq package.") from error
     return Groq(
         api_key=api_key,
         max_retries=2,
@@ -603,9 +584,7 @@ def answer_question(
         if choice.finish_reason == "content_filter":
             raise RuntimeError("Groq filtered the audit response.")
         if choice.finish_reason == "length":
-            raise RuntimeError(
-                "Groq response was truncated at the token limit."
-            )
+            raise RuntimeError("Groq response was truncated at the token limit.")
         if choice.finish_reason == "stop":
             answer = response_message.content or ""
             if not answer.strip():
@@ -617,21 +596,16 @@ def answer_question(
             }
         if choice.finish_reason != "tool_calls":
             raise RuntimeError(
-                "Groq returned unsupported finish reason: "
-                f"{choice.finish_reason}"
+                "Groq returned unsupported finish reason: " f"{choice.finish_reason}"
             )
         if round_index == max_tool_rounds:
-            raise RuntimeError(
-                f"Groq exceeded the {max_tool_rounds}-round tool limit."
-            )
+            raise RuntimeError(f"Groq exceeded the {max_tool_rounds}-round tool limit.")
 
         requested_tools = response_message.tool_calls or []
         if not requested_tools:
             raise RuntimeError("Groq requested tool use without a tool call.")
         if len(tool_calls) + len(requested_tools) > MAX_TOOL_CALLS:
-            raise RuntimeError(
-                f"Groq exceeded the {MAX_TOOL_CALLS}-call tool budget."
-            )
+            raise RuntimeError(f"Groq exceeded the {MAX_TOOL_CALLS}-call tool budget.")
         messages.append(
             {
                 "role": "assistant",

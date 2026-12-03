@@ -13,9 +13,7 @@ from collect_and_annotate import (
 
 def valid_coco():
     return {
-        "images": [
-            {"id": 1, "file_name": "image.jpg", "width": 100, "height": 80}
-        ],
+        "images": [{"id": 1, "file_name": "image.jpg", "width": 100, "height": 80}],
         "annotations": [
             {
                 "id": 1,

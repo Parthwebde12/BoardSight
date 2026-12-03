@@ -98,9 +98,7 @@ class CenterNetLite(nn.Module):
             ResidualBlock(base_channels * 2, base_channels * 2),
             ResidualBlock(base_channels * 2, base_channels * 2),
         )
-        self.down3 = ResidualBlock(
-            base_channels * 2, base_channels * 4, stride=2
-        )
+        self.down3 = ResidualBlock(base_channels * 2, base_channels * 4, stride=2)
         self.stage3 = nn.Sequential(
             ResidualBlock(base_channels * 4, base_channels * 4),
             ResidualBlock(base_channels * 4, base_channels * 4),
@@ -125,13 +123,8 @@ class CenterNetLite(nn.Module):
 
     def forward(self, images):
         if images.ndim != 4 or images.shape[1] != 3:
-            raise ValueError(
-                "images must have shape [batch, 3, height, width]"
-            )
-        if (
-            images.shape[-2] % OUTPUT_STRIDE
-            or images.shape[-1] % OUTPUT_STRIDE
-        ):
+            raise ValueError("images must have shape [batch, 3, height, width]")
+        if images.shape[-2] % OUTPUT_STRIDE or images.shape[-1] % OUTPUT_STRIDE:
             raise ValueError("image height and width must be divisible by 4")
 
         features = self.stage1(self.stem(images))
@@ -200,9 +193,7 @@ def encode_targets(
         or input_width % output_stride
         or input_height % output_stride
     ):
-        raise ValueError(
-            "input dimensions must be positive multiples of stride"
-        )
+        raise ValueError("input dimensions must be positive multiples of stride")
 
     output_width = input_width // output_stride
     output_height = input_height // output_stride
@@ -248,14 +239,9 @@ def encode_targets(
             category_id = int(label_tensor.item())
             if category_id not in category_to_channel:
                 raise ValueError(f"unknown category ID: {category_id}")
-            x, y, box_width, box_height = (
-                float(value) for value in box.tolist()
-            )
+            x, y, box_width, box_height = (float(value) for value in box.tolist())
             if (
-                not all(
-                    math.isfinite(value)
-                    for value in (x, y, box_width, box_height)
-                )
+                not all(math.isfinite(value) for value in (x, y, box_width, box_height))
                 or x < 0
                 or y < 0
                 or box_width <= 0
@@ -336,19 +322,12 @@ class CenterNetLoss(nn.Module):
         positive = heatmap_target.eq(1).to(probability.dtype)
         negative = heatmap_target.lt(1).to(probability.dtype)
         negative_weight = (1 - heatmap_target).pow(4)
-        positive_loss = (
-            torch.log(probability) * (1 - probability).pow(2) * positive
-        )
+        positive_loss = torch.log(probability) * (1 - probability).pow(2) * positive
         negative_loss = (
-            torch.log(1 - probability)
-            * probability.pow(2)
-            * negative_weight
-            * negative
+            torch.log(1 - probability) * probability.pow(2) * negative_weight * negative
         )
         positive_count = positive.sum().clamp(min=1.0)
-        heatmap_loss = (
-            -(positive_loss.sum() + negative_loss.sum()) / positive_count
-        )
+        heatmap_loss = -(positive_loss.sum() + negative_loss.sum()) / positive_count
 
         size_loss = self._masked_l1(
             predictions["size"], targets["size"], targets["reg_mask"]
@@ -386,9 +365,7 @@ def select_overfit_image_ids(coco, count=DEFAULT_OVERFIT_COUNT, seed=42):
     }
     candidates = sorted(annotated_ids)
     if len(candidates) < count:
-        raise ValueError(
-            f"need {count} annotated images; found {len(candidates)}"
-        )
+        raise ValueError(f"need {count} annotated images; found {len(candidates)}")
     random.Random(seed).shuffle(candidates)
     return sorted(candidates[:count])
 
@@ -396,9 +373,7 @@ def select_overfit_image_ids(coco, count=DEFAULT_OVERFIT_COUNT, seed=42):
 def run_overfit(args):
     """Overfit eight unaugmented images and save the best weights."""
     if args.epochs <= 0 or args.batch_size <= 0 or args.learning_rate <= 0:
-        raise ValueError(
-            "epochs, batch_size, and learning_rate must be positive"
-        )
+        raise ValueError("epochs, batch_size, and learning_rate must be positive")
     if args.target_loss <= 0:
         raise ValueError("target_loss must be positive")
 
@@ -516,13 +491,10 @@ def _box_iou(left, right):
     )
     intersection_height = max(
         0.0,
-        min(left_y + left_height, right_y + right_height)
-        - max(left_y, right_y),
+        min(left_y + left_height, right_y + right_height) - max(left_y, right_y),
     )
     intersection = intersection_width * intersection_height
-    union = (
-        left_width * left_height + right_width * right_height - intersection
-    )
+    union = left_width * left_height + right_width * right_height - intersection
     return intersection / union if union > 0 else 0.0
 
 
@@ -560,16 +532,12 @@ def decode_detections(
 ):
     """Decode heatmap peaks and regression heads into COCO xywh detections."""
     if not category_ids or top_k <= 0:
-        raise ValueError(
-            "category_ids and top_k must be non-empty and positive"
-        )
+        raise ValueError("category_ids and top_k must be non-empty and positive")
     if not 0 <= score_threshold <= 1 or not 0 <= nms_iou_threshold <= 1:
         raise ValueError("score and NMS thresholds must be between 0 and 1")
 
     heatmap = predictions["heatmap"].sigmoid()
-    peaks = heatmap.eq(
-        F.max_pool2d(heatmap, kernel_size=3, stride=1, padding=1)
-    )
+    peaks = heatmap.eq(F.max_pool2d(heatmap, kernel_size=3, stride=1, padding=1))
     heatmap = heatmap * peaks
     batch_size, class_count, output_height, output_width = heatmap.shape
     if class_count != len(category_ids):
@@ -697,9 +665,7 @@ def calculate_map50(predictions, targets, category_ids, iou_threshold=0.5):
         cumulative_false = []
         true_total = 0.0
         false_total = 0.0
-        for true_positive, false_positive in zip(
-            true_positives, false_positives
-        ):
+        for true_positive, false_positive in zip(true_positives, false_positives):
             true_total += true_positive
             false_total += false_positive
             cumulative_true.append(true_total)
@@ -708,9 +674,7 @@ def calculate_map50(predictions, targets, category_ids, iou_threshold=0.5):
         recalls = [value / positive_count for value in cumulative_true]
         precisions = [
             true_value / (true_value + false_value)
-            for true_value, false_value in zip(
-                cumulative_true, cumulative_false
-            )
+            for true_value, false_value in zip(cumulative_true, cumulative_false)
         ]
         precision_envelope = list(precisions)
         for index in range(len(precision_envelope) - 2, -1, -1):
@@ -834,9 +798,7 @@ def _render_training_sample(image_tensor, target, category_names):
     import numpy as np
     from PIL import Image, ImageDraw
 
-    image_array = (
-        image_tensor.clamp(0, 1).mul(255).byte().permute(1, 2, 0).numpy()
-    )
+    image_array = image_tensor.clamp(0, 1).mul(255).byte().permute(1, 2, 0).numpy()
     image = Image.fromarray(np.ascontiguousarray(image_array), mode="RGB")
     draw = ImageDraw.Draw(image)
     boxes = target["boxes"].detach().cpu().tolist()
@@ -876,9 +838,7 @@ def run_full_training(args):
         coco = json.load(coco_file)
     categories = sorted(coco["categories"], key=lambda item: item["id"])
     category_ids = [category["id"] for category in categories]
-    category_names = {
-        category["id"]: category["name"] for category in categories
-    }
+    category_names = {category["id"]: category["name"] for category in categories}
 
     train_loader, validation_loader = create_data_loaders(
         coco_path=coco_path,
@@ -989,9 +949,7 @@ def run_full_training(args):
                 )
 
                 improved_val_loss = val_losses["total"] < best_val_loss
-                if map50 > best_map50 or (
-                    map50 == best_map50 and improved_val_loss
-                ):
+                if map50 > best_map50 or (map50 == best_map50 and improved_val_loss):
                     best_map50 = map50
                     torch.save(
                         {
@@ -1083,9 +1041,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.epochs is None:
-        args.epochs = (
-            DEFAULT_OVERFIT_EPOCHS if args.overfit_8 else DEFAULT_FULL_EPOCHS
-        )
+        args.epochs = DEFAULT_OVERFIT_EPOCHS if args.overfit_8 else DEFAULT_FULL_EPOCHS
     if args.overfit_8:
         if not run_overfit(args):
             raise SystemExit(1)
